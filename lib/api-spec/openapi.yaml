@@ -1,22 +1,41 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Synaptica AI Voice Study Companion API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: tasks
+    description: Voice Task Manager
+  - name: reminders
+    description: Intelligent Voice Reminders
+  - name: pomodoro
+    description: Voice Pomodoro Focus Coach
+  - name: sessions
+    description: Study Sessions
+  - name: subjects
+    description: Multi-Subject Knowledge Hub
+  - name: productivity
+    description: Productivity Scoring & Insights
+  - name: team
+    description: Group Study Coordinator
+  - name: wellness
+    description: Burnout & Wellness Guard
+  - name: briefings
+    description: Daily Voice Briefings
+  - name: chat
+    description: Socratic Study Chat
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +43,520 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /tasks:
+    get:
+      operationId: getTasks
+      tags: [tasks]
+      summary: Get all tasks
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, in_progress, completed, rolled_over]
+        - name: priority
+          in: query
+          schema:
+            type: string
+            enum: [low, medium, high, urgent]
+      responses:
+        "200":
+          description: List of tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Task"
+    post:
+      operationId: createTask
+      tags: [tasks]
+      summary: Create a new task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTaskRequest"
+      responses:
+        "201":
+          description: Task created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+
+  /tasks/{id}:
+    get:
+      operationId: getTask
+      tags: [tasks]
+      summary: Get a task by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+    patch:
+      operationId: updateTask
+      tags: [tasks]
+      summary: Update a task
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTaskRequest"
+      responses:
+        "200":
+          description: Updated task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+    delete:
+      operationId: deleteTask
+      tags: [tasks]
+      summary: Delete a task
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /tasks/daily-summary:
+    get:
+      operationId: getDailySummary
+      tags: [tasks]
+      summary: Get daily task summary
+      responses:
+        "200":
+          description: Daily summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailySummary"
+
+  /reminders:
+    get:
+      operationId: getReminders
+      tags: [reminders]
+      summary: Get all reminders
+      responses:
+        "200":
+          description: List of reminders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Reminder"
+    post:
+      operationId: createReminder
+      tags: [reminders]
+      summary: Create a reminder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateReminderRequest"
+      responses:
+        "201":
+          description: Reminder created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reminder"
+
+  /reminders/{id}:
+    patch:
+      operationId: updateReminder
+      tags: [reminders]
+      summary: Update a reminder (snooze, dismiss)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateReminderRequest"
+      responses:
+        "200":
+          description: Updated reminder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reminder"
+    delete:
+      operationId: deleteReminder
+      tags: [reminders]
+      summary: Delete a reminder
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /pomodoro/sessions:
+    get:
+      operationId: getPomodoroSessions
+      tags: [pomodoro]
+      summary: Get pomodoro sessions
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: List of sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PomodoroSession"
+    post:
+      operationId: startPomodoroSession
+      tags: [pomodoro]
+      summary: Start a pomodoro session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartPomodoroRequest"
+      responses:
+        "201":
+          description: Session started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PomodoroSession"
+
+  /pomodoro/sessions/{id}:
+    patch:
+      operationId: updatePomodoroSession
+      tags: [pomodoro]
+      summary: Update session (complete, pause, abort)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePomodoroRequest"
+      responses:
+        "200":
+          description: Updated session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PomodoroSession"
+
+  /pomodoro/active:
+    get:
+      operationId: getActivePomodoro
+      tags: [pomodoro]
+      summary: Get currently active pomodoro session
+      responses:
+        "200":
+          description: Active session or null
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActivePomodoroResponse"
+
+  /subjects:
+    get:
+      operationId: getSubjects
+      tags: [subjects]
+      summary: Get all subjects
+      responses:
+        "200":
+          description: List of subjects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Subject"
+    post:
+      operationId: createSubject
+      tags: [subjects]
+      summary: Create a subject
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSubjectRequest"
+      responses:
+        "201":
+          description: Subject created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subject"
+
+  /subjects/{id}:
+    patch:
+      operationId: updateSubject
+      tags: [subjects]
+      summary: Update subject confidence and stats
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSubjectRequest"
+      responses:
+        "200":
+          description: Updated subject
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subject"
+
+  /chat/message:
+    post:
+      operationId: sendChatMessage
+      tags: [chat]
+      summary: Send a message to Synaptica (Socratic AI)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatMessageRequest"
+      responses:
+        "200":
+          description: AI response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatMessageResponse"
+
+  /chat/history:
+    get:
+      operationId: getChatHistory
+      tags: [chat]
+      summary: Get chat history
+      parameters:
+        - name: subjectId
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        "200":
+          description: Chat history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChatMessage"
+
+  /productivity/stats:
+    get:
+      operationId: getProductivityStats
+      tags: [productivity]
+      summary: Get productivity statistics
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [today, week, month]
+            default: week
+      responses:
+        "200":
+          description: Productivity stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductivityStats"
+
+  /productivity/weekly-report:
+    get:
+      operationId: getWeeklyReport
+      tags: [productivity]
+      summary: Get weekly productivity report
+      responses:
+        "200":
+          description: Weekly report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeeklyReport"
+
+  /wellness/status:
+    get:
+      operationId: getWellnessStatus
+      tags: [wellness]
+      summary: Get current wellness and burnout status
+      responses:
+        "200":
+          description: Wellness status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WellnessStatus"
+
+  /wellness/log-stress:
+    post:
+      operationId: logStressEvent
+      tags: [wellness]
+      summary: Log a stress event
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StressEventRequest"
+      responses:
+        "200":
+          description: Logged
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WellnessStatus"
+
+  /team/members:
+    get:
+      operationId: getTeamMembers
+      tags: [team]
+      summary: Get team members
+      responses:
+        "200":
+          description: Team members
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TeamMember"
+    post:
+      operationId: addTeamMember
+      tags: [team]
+      summary: Add a team member
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddTeamMemberRequest"
+      responses:
+        "201":
+          description: Team member added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamMember"
+
+  /team/checkin:
+    post:
+      operationId: teamCheckin
+      tags: [team]
+      summary: Submit daily team check-in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TeamCheckinRequest"
+      responses:
+        "200":
+          description: Check-in recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamBriefing"
+
+  /team/briefing:
+    get:
+      operationId: getTeamBriefing
+      tags: [team]
+      summary: Get synthesized team briefing
+      responses:
+        "200":
+          description: Team briefing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamBriefing"
+
+  /briefings/morning:
+    get:
+      operationId: getMorningBriefing
+      tags: [briefings]
+      summary: Get morning briefing content
+      responses:
+        "200":
+          description: Morning briefing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MorningBriefing"
+
+  /briefings/evening:
+    get:
+      operationId: getEveningBriefing
+      tags: [briefings]
+      summary: Get evening wind-down summary
+      responses:
+        "200":
+          description: Evening briefing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EveningBriefing"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +564,609 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    Task:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        priority:
+          type: string
+          enum: [low, medium, high, urgent]
+        status:
+          type: string
+          enum: [pending, in_progress, completed, rolled_over]
+        dueDate:
+          type: string
+          nullable: true
+        subject:
+          type: string
+          nullable: true
+        estimatedMinutes:
+          type: integer
+          nullable: true
+        completedAt:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+      required: [id, title, priority, status, createdAt]
+
+    CreateTaskRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        priority:
+          type: string
+          enum: [low, medium, high, urgent]
+          default: medium
+        dueDate:
+          type: string
+          nullable: true
+        subject:
+          type: string
+          nullable: true
+        estimatedMinutes:
+          type: integer
+          nullable: true
+      required: [title]
+
+    UpdateTaskRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        priority:
+          type: string
+          enum: [low, medium, high, urgent]
+        status:
+          type: string
+          enum: [pending, in_progress, completed, rolled_over]
+        dueDate:
+          type: string
+          nullable: true
+        subject:
+          type: string
+          nullable: true
+        estimatedMinutes:
+          type: integer
+          nullable: true
+
+    DailySummary:
+      type: object
+      properties:
+        totalTasks:
+          type: integer
+        completedTasks:
+          type: integer
+        pendingTasks:
+          type: integer
+        rolledOverTasks:
+          type: integer
+        urgentTasks:
+          type: array
+          items:
+            $ref: "#/components/schemas/Task"
+        completionRate:
+          type: number
+        spokenSummary:
+          type: string
+      required: [totalTasks, completedTasks, pendingTasks, rolledOverTasks, urgentTasks, completionRate, spokenSummary]
+
+    Reminder:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        reminderTime:
+          type: string
+        urgency:
+          type: string
+          enum: [low, medium, high, critical]
+        status:
+          type: string
+          enum: [pending, snoozed, dismissed, triggered]
+        snoozedUntil:
+          type: string
+          nullable: true
+        relatedTaskId:
+          type: integer
+          nullable: true
+        chainedReminders:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+      required: [id, title, reminderTime, urgency, status, chainedReminders, createdAt]
+
+    CreateReminderRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        reminderTime:
+          type: string
+        urgency:
+          type: string
+          enum: [low, medium, high, critical]
+          default: medium
+        relatedTaskId:
+          type: integer
+          nullable: true
+        autoChain:
+          type: boolean
+          default: false
+      required: [title, reminderTime]
+
+    UpdateReminderRequest:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [pending, snoozed, dismissed, triggered]
+        snoozedUntil:
+          type: string
+          nullable: true
+        snoozeMinutes:
+          type: integer
+          nullable: true
+
+    PomodoroSession:
+      type: object
+      properties:
+        id:
+          type: integer
+        subject:
+          type: string
+        plannedMinutes:
+          type: integer
+        focusedMinutes:
+          type: integer
+          nullable: true
+        status:
+          type: string
+          enum: [active, paused, completed, aborted]
+        focusScore:
+          type: number
+          nullable: true
+        motivationalMessage:
+          type: string
+          nullable: true
+        startedAt:
+          type: string
+        completedAt:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+      required: [id, subject, plannedMinutes, status, startedAt]
+
+    StartPomodoroRequest:
+      type: object
+      properties:
+        subject:
+          type: string
+        plannedMinutes:
+          type: integer
+          default: 25
+        notes:
+          type: string
+          nullable: true
+      required: [subject]
+
+    UpdatePomodoroRequest:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [paused, completed, aborted]
+        focusedMinutes:
+          type: integer
+          nullable: true
+
+    ActivePomodoroResponse:
+      type: object
+      properties:
+        session:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/PomodoroSession"
+        elapsedMinutes:
+          type: integer
+          nullable: true
+        remainingMinutes:
+          type: integer
+          nullable: true
+      required: [session]
+
+    Subject:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        emoji:
+          type: string
+          nullable: true
+        confidenceScore:
+          type: number
+        totalStudyMinutes:
+          type: integer
+        sessionsCount:
+          type: integer
+        lastStudied:
+          type: string
+          nullable: true
+        weakAreas:
+          type: array
+          items:
+            type: string
+        studyStrategy:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+      required: [id, name, confidenceScore, totalStudyMinutes, sessionsCount, weakAreas, createdAt]
+
+    CreateSubjectRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        emoji:
+          type: string
+          nullable: true
+      required: [name]
+
+    UpdateSubjectRequest:
+      type: object
+      properties:
+        confidenceScore:
+          type: number
+          nullable: true
+        studyMinutesAdd:
+          type: integer
+          nullable: true
+        weakAreas:
+          type: array
+          items:
+            type: string
+        studyStrategy:
+          type: string
+          nullable: true
+
+    ChatMessageRequest:
+      type: object
+      properties:
+        message:
+          type: string
+        subjectId:
+          type: integer
+          nullable: true
+        emotionState:
+          type: string
+          enum: [stressed, confident, confused, frustrated, neutral]
+          nullable: true
+        mode:
+          type: string
+          enum: [socratic, explain, quiz, chat]
+          default: socratic
+      required: [message]
+
+    ChatMessageResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        response:
+          type: string
+        voiceTone:
+          type: string
+          enum: [calm_slow, energetic_fast, simplified_reassuring, empathetic, neutral]
+        detectedEmotion:
+          type: string
+          nullable: true
+        followUpQuestion:
+          type: string
+          nullable: true
+        confidenceAdaptation:
+          type: string
+          nullable: true
+        subject:
+          type: string
+          nullable: true
+      required: [id, response, voiceTone]
+
+    ChatMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+        emotionState:
+          type: string
+          nullable: true
+        voiceTone:
+          type: string
+          nullable: true
+        subjectId:
+          type: integer
+          nullable: true
+        createdAt:
+          type: string
+      required: [id, role, content, createdAt]
+
+    ProductivityStats:
+      type: object
+      properties:
+        period:
+          type: string
+        totalFocusMinutes:
+          type: integer
+        tasksCompleted:
+          type: integer
+        tasksTotal:
+          type: integer
+        pomodoroSessionsCount:
+          type: integer
+        averageFocusScore:
+          type: number
+        peakProductivityHour:
+          type: integer
+          nullable: true
+        streakDays:
+          type: integer
+        productivityScore:
+          type: number
+        moodTrend:
+          type: string
+          enum: [improving, stable, declining]
+        dailyBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/DailyBreakdown"
+      required: [period, totalFocusMinutes, tasksCompleted, tasksTotal, pomodoroSessionsCount, averageFocusScore, streakDays, productivityScore, moodTrend, dailyBreakdown]
+
+    DailyBreakdown:
+      type: object
+      properties:
+        date:
+          type: string
+        focusMinutes:
+          type: integer
+        tasksCompleted:
+          type: integer
+        productivityScore:
+          type: number
+      required: [date, focusMinutes, tasksCompleted, productivityScore]
+
+    WeeklyReport:
+      type: object
+      properties:
+        weekStartDate:
+          type: string
+        totalStudyHours:
+          type: number
+        tasksCompleted:
+          type: integer
+        focusImprovement:
+          type: number
+        peakProductivityWindow:
+          type: string
+        topSubjects:
+          type: array
+          items:
+            type: string
+        burnoutRisk:
+          type: string
+          enum: [low, medium, high]
+        spokenReport:
+          type: string
+        recommendations:
+          type: array
+          items:
+            type: string
+      required: [weekStartDate, totalStudyHours, tasksCompleted, focusImprovement, peakProductivityWindow, topSubjects, burnoutRisk, spokenReport, recommendations]
+
+    WellnessStatus:
+      type: object
+      properties:
+        burnoutRisk:
+          type: string
+          enum: [low, medium, high, critical]
+        stressLevel:
+          type: number
+        highStressSessionsThisWeek:
+          type: integer
+        recoveryActivities:
+          type: array
+          items:
+            type: string
+        interventionMessage:
+          type: string
+          nullable: true
+        shouldBlockTime:
+          type: boolean
+        blockedMinutes:
+          type: integer
+          nullable: true
+      required: [burnoutRisk, stressLevel, highStressSessionsThisWeek, recoveryActivities, shouldBlockTime]
+
+    StressEventRequest:
+      type: object
+      properties:
+        level:
+          type: number
+        context:
+          type: string
+          nullable: true
+        emotionDetected:
+          type: string
+          nullable: true
+      required: [level]
+
+    TeamMember:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        role:
+          type: string
+          nullable: true
+        taskCount:
+          type: integer
+        completedTaskCount:
+          type: integer
+        workloadPercentage:
+          type: number
+        lastCheckinAt:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [active, overloaded, underloaded, offline]
+        createdAt:
+          type: string
+      required: [id, name, taskCount, completedTaskCount, workloadPercentage, status, createdAt]
+
+    AddTeamMemberRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        role:
+          type: string
+          nullable: true
+      required: [name]
+
+    TeamCheckinRequest:
+      type: object
+      properties:
+        memberId:
+          type: integer
+        update:
+          type: string
+        tasksDone:
+          type: integer
+          default: 0
+        stressLevel:
+          type: number
+          default: 0.5
+      required: [memberId, update]
+
+    TeamBriefing:
+      type: object
+      properties:
+        synthesizedBriefing:
+          type: string
+        workloadAlerts:
+          type: array
+          items:
+            type: string
+        memberSummaries:
+          type: array
+          items:
+            $ref: "#/components/schemas/TeamMemberSummary"
+        recommendations:
+          type: array
+          items:
+            type: string
+        generatedAt:
+          type: string
+      required: [synthesizedBriefing, workloadAlerts, memberSummaries, recommendations, generatedAt]
+
+    TeamMemberSummary:
+      type: object
+      properties:
+        memberId:
+          type: integer
+        name:
+          type: string
+        update:
+          type: string
+        workloadPercentage:
+          type: number
+        status:
+          type: string
+      required: [memberId, name, update, workloadPercentage, status]
+
+    MorningBriefing:
+      type: object
+      properties:
+        greeting:
+          type: string
+        todaysTasks:
+          type: array
+          items:
+            $ref: "#/components/schemas/Task"
+        upcomingDeadlines:
+          type: array
+          items:
+            $ref: "#/components/schemas/Task"
+        focusGoal:
+          type: string
+        motivationalMessage:
+          type: string
+        yesterdayScore:
+          type: number
+          nullable: true
+        spokenBriefing:
+          type: string
+        generatedAt:
+          type: string
+      required: [greeting, todaysTasks, upcomingDeadlines, focusGoal, motivationalMessage, spokenBriefing, generatedAt]
+
+    EveningBriefing:
+      type: object
+      properties:
+        summary:
+          type: string
+        completedTasks:
+          type: integer
+        totalTasks:
+          type: integer
+        rollingToTomorrow:
+          type: array
+          items:
+            $ref: "#/components/schemas/Task"
+        focusMinutesToday:
+          type: integer
+        productivityScore:
+          type: number
+        wellnessCheck:
+          type: string
+        spokenSummary:
+          type: string
+        generatedAt:
+          type: string
+      required: [summary, completedTasks, totalTasks, rollingToTomorrow, focusMinutesToday, productivityScore, wellnessCheck, spokenSummary, generatedAt]

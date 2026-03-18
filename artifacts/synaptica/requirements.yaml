@@ -1,0 +1,20 @@
+packages:
+  "framer-motion": "For fluid page transitions, glowing animations, and futuristic UI interactions"
+  "recharts": "For rendering productivity and focus charts"
+  "date-fns": "For date formatting and time manipulations"
+  "lucide-react": "For UI icons throughout the application"
+  "clsx": "For conditional class names"
+  "tailwind-merge": "For merging tailwind classes safely"
+
+images:
+  - path: "artifacts/synaptica/public/images/hero-bg.png"
+    description: "Deep space futuristic nebula background with glowing cyan and purple neural network connections and soft light leaks, dark mode"
+    aspect_ratio: "16:9"
+  - path: "artifacts/synaptica/public/images/ai-core.png"
+    description: "Glowing futuristic AI core orb in cool cyan and deep purple colors, 3d render, holographic feel"
+    aspect_ratio: "1:1"
+
+notes:
+  - "Assuming React Query hooks are exported from @workspace/api-client-react"
+  - "Assuming shadcn/ui components exist in src/components/ui/"
+  - "Voice features rely on Web Speech API which may require Chrome/Edge and microphone permissions"
