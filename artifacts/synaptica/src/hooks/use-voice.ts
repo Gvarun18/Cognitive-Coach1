@@ -1,6 +1,5 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useRef } from 'react';
 
-// Define SpeechRecognition types as they are not standard in TS DOM yet
 interface SpeechRecognitionErrorEvent extends Event {
   error: string;
   message: string;
@@ -10,98 +9,137 @@ interface SpeechRecognitionEvent extends Event {
   resultIndex: number;
   results: {
     [index: number]: {
-      [index: number]: {
-        transcript: string;
-      };
+      [index: number]: { transcript: string };
       isFinal: boolean;
     };
     length: number;
   };
 }
 
+interface SpeechRecognitionInstance extends EventTarget {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  onstart: ((e: Event) => void) | null;
+  onresult: ((e: SpeechRecognitionEvent) => void) | null;
+  onerror: ((e: SpeechRecognitionErrorEvent) => void) | null;
+  onend: ((e: Event) => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+}
+
 export function useVoice() {
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
 
-  // Initialize recognition
-  const startListening = useCallback(() => {
+  const startListening = useCallback((onFinalResult?: (text: string) => void) => {
     try {
       // @ts-ignore
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRecognition) {
-        console.error("Speech recognition not supported in this browser.");
+        alert('Speech recognition is not supported in this browser. Please use Chrome or Edge.');
         return;
       }
 
-      const recognition = new SpeechRecognition();
-      recognition.continuous = false;
+      // Stop any existing session
+      if (recognitionRef.current) {
+        recognitionRef.current.abort();
+      }
+
+      const recognition: SpeechRecognitionInstance = new SpeechRecognition();
+      recognition.continuous = true;
       recognition.interimResults = true;
       recognition.lang = 'en-US';
+      recognitionRef.current = recognition;
 
       recognition.onstart = () => setIsListening(true);
-      
+
       recognition.onresult = (event: SpeechRecognitionEvent) => {
-        let currentTranscript = '';
+        let interim = '';
+        let final = '';
         for (let i = event.resultIndex; i < event.results.length; ++i) {
-          currentTranscript += event.results[i][0].transcript;
+          const t = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            final += t;
+          } else {
+            interim += t;
+          }
         }
-        setTranscript(currentTranscript);
+        const combined = final || interim;
+        setTranscript(combined);
+        if (final && onFinalResult) {
+          onFinalResult(final.trim());
+        }
       };
 
       recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
-        console.error("Speech recognition error", event.error);
+        console.error('Speech recognition error', event.error);
         setIsListening(false);
+        recognitionRef.current = null;
       };
 
       recognition.onend = () => {
         setIsListening(false);
+        recognitionRef.current = null;
       };
 
       recognition.start();
     } catch (e) {
-      console.error("Failed to start speech recognition:", e);
+      console.error('Failed to start speech recognition:', e);
       setIsListening(false);
     }
   }, []);
 
   const stopListening = useCallback(() => {
-    setIsListening(false);
-    // @ts-ignore
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SpeechRecognition) {
-      // Hard to stop existing instance without keeping ref, but state will update
+    if (recognitionRef.current) {
+      recognitionRef.current.stop();
+      recognitionRef.current = null;
     }
+    setIsListening(false);
   }, []);
 
-  const speak = useCallback((text: string, emotion: string = 'neutral') => {
+  const speak = useCallback((text: string, tone: string = 'neutral') => {
     if (!window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
 
-    window.speechSynthesis.cancel(); // Stop any current speech
-    
     const utterance = new SpeechSynthesisUtterance(text);
-    
-    // Adapt voice based on emotion/urgency
-    switch(emotion) {
+
+    switch (tone) {
       case 'stressed':
-        utterance.rate = 0.85; // Slower, calmer
-        utterance.pitch = 0.9;
+      case 'calm_slow':
+        utterance.rate = 0.82;
+        utterance.pitch = 0.88;
+        utterance.volume = 0.9;
         break;
       case 'confident':
-        utterance.rate = 1.15; // Faster, energetic
-        utterance.pitch = 1.1;
+      case 'energetic_fast':
+        utterance.rate = 1.18;
+        utterance.pitch = 1.12;
+        utterance.volume = 1.0;
         break;
       case 'confused':
-        utterance.rate = 0.9; // Slightly slower, clear
+      case 'simplified_reassuring':
+        utterance.rate = 0.88;
         utterance.pitch = 1.0;
+        utterance.volume = 0.95;
         break;
       case 'urgent':
-        utterance.rate = 1.2;
+        utterance.rate = 1.25;
         utterance.pitch = 1.2;
+        utterance.volume = 1.0;
+        break;
+      case 'empathetic':
+        utterance.rate = 0.9;
+        utterance.pitch = 0.95;
+        utterance.volume = 0.9;
         break;
       default:
         utterance.rate = 1.0;
         utterance.pitch = 1.0;
+        utterance.volume = 1.0;
     }
 
     utterance.onstart = () => setIsSpeaking(true);
@@ -121,11 +159,11 @@ export function useVoice() {
   return {
     isListening,
     transcript,
-    setTranscript, // expose setter to clear it
+    setTranscript,
     startListening,
     stopListening,
     isSpeaking,
     speak,
-    stopSpeaking
+    stopSpeaking,
   };
 }
