@@ -1,5 +1,6 @@
 import { Router, type IRouter } from "express";
 import healthRouter from "./health";
+import authRouter from "./auth";
 import tasksRouter from "./tasks";
 import remindersRouter from "./reminders";
 import pomodoroRouter from "./pomodoro";
@@ -13,6 +14,7 @@ import briefingsRouter from "./briefings";
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use(authRouter);
 router.use("/tasks", tasksRouter);
 router.use("/reminders", remindersRouter);
 router.use("/pomodoro", pomodoroRouter);

@@ -1,3 +1,4 @@
+export * from "./auth";
 export * from "./tasks";
 export * from "./reminders";
 export * from "./pomodoro";

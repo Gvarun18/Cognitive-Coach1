@@ -1,0 +1,153 @@
+- Font: "Cinzel Decorative" (import from Google Fonts)
+  - Style: Animated gradient text (purple → cyan → gold cycling), subtle glow pulse, slight letter-spacing shimmer on load
+  - Size: Large, commanding — this is the crown of the UI
+
+---
+
+## ⏰ REMINDER MODULE (complete rebuild — must work like a mobile alarm)
+
+**Core fix:** Reminders must fire at EXACTLY the scheduled time — not early, not late.
+- Use `setTimeout` calculated from `targetTime.getTime() - Date.now()` at the moment of saving
+- On page reload: read all saved reminders from localStorage, recalculate remaining ms, re-register each timeout immediately on app load
+- Use Web Notifications API (request permission on load): `Notification.requestPermission()`
+- On trigger: fire browser notification + play an alarm sound (use Web Audio API to generate a beeping tone or load an audio file)
+- Show an in-app modal alert with dismiss + snooze (5 min) buttons
+
+**Date/Time Picker UI (custom, no boring browser default):**
+- Build a custom animated date-time picker:
+  - Calendar grid with month/year swipe navigation, smooth slide animation between months
+  - Time selector: scrollable drum-roll / slot-machine style hour and minute wheels (like iOS clock picker)
+  - Urgency level selector: color-coded chips → 🟢 Low | 🟡 Medium | 🔴 High | 🚨 Critical
+  - Confirm button with a satisfying pop animation
+- All transitions: spring-eased, fluid, modern
+
+---
+
+## ✅ TASKS MODULE
+
+**Date/Time picker:** same custom animated picker as Reminder (reuse the component)
+- Task cards: glassmorphism, colored left-border by priority
+- Completion animation: checkmark draw + card slide-out with confetti burst
+- Drag to reorder tasks (use mouse/touch drag events)
+- Filter bar: All | Today | Upcoming | Completed — animated active indicator
+
+---
+
+## 🧠 SOCRATIC STUDY MODE (full rebuild)
+
+### Core philosophy to embed in every AI call system prompt:
+> "You are a Socratic tutor. Never give direct answers immediately. Instead, ask 2–3 probing questions that guide the student to discover the answer themselves. If after 3 exchanges the student is still stuck, then and only then give the direct answer. Be patient, encouraging, and Socratic. Example: instead of '2+2=4', ask 'If you had 2 apples and received 2 more, how many would you have? How did you figure that out? Can that logic scale to larger numbers?' Apply this to any subject — start with simple math as baseline."
+
+### Tabs inside Socratic Mode:
+
+**1. EXPLAIN IT**
+- User inputs any topic (text or voice)
+- AI reads it, understands it fully, then explains it in the simplest possible language with analogies
+- Response rendered in styled card with animated reveal (typewriter or word-by-word fade-in)
+
+**2. QUIZ ME**
+- User enters topic + selects difficulty: Easy 🟢 | Medium 🟡 | Hard 🔴
+- AI generates 3–5 questions one at a time (not all at once)
+- Each answer gets instant Socratic follow-up ("Why do you think that?")
+- Score summary at the end with animated results card
+
+**3. SOCRATIC CHAT**
+- Full chat UI: user bubble (right, cyan), AI bubble (left, purple glass)
+- AI NEVER repeats the same answer — track conversation context in the messages array passed to API
+- Always pass full conversation history in `messages[]` to OpenAI API so it has memory
+- Typing indicator (animated dots) while AI is responding
+
+**4. FREE CHAT**
+- Casual conversational AI, warm and interactive personality
+- Same chat UI as above, but system prompt is friendly/supportive rather than Socratic
+- Emotion-reactive: if Hume AI detects sadness/frustration in voice input, AI acknowledges it warmly before responding
+
+**5. CONVERSER AI (voice-only mode)**
+- Mic button → record user voice → send to OpenAI Whisper API for transcription → send text to GPT → send response text to Murf AI TTS → play audio output
+- Full pipeline, voice in → voice out, no text displayed
+- Animated waveform visualizer while listening and while speaking
+- Request microphone permission: `navigator.mediaDevices.getUserMedia({ audio: true })`
+- Show animated "listening..." and "thinking..." states
+
+**Mic (across all modes):**
+- Use Web Speech API (`SpeechRecognition`) as primary, Whisper as fallback
+- Request mic permission explicitly on first use
+- Mic button: animated pulse ring when active, color shifts red while recording
+
+---
+
+## 📊 DASHBOARD (fix all 4 modules)
+
+All four cards must be live and functional:
+
+**1. Task Today** — pull from Tasks localStorage, count today's tasks, show count + list preview
+**2. Active Focus** — show current Pomodoro session status (running/idle), time left
+**3. Burnout Risk** — calculate based on: tasks overdue + pomodoros done today + reminders missed. Show risk meter (green/yellow/red) with animated gauge
+**4. Upcoming** — next 3 reminders or tasks sorted by date/time, rendered as timeline
+
+All cards: glassmorphism, animated number counters on load, hover lift effect
+
+---
+
+## ⏱ POMODORO (full redesign — make it premium)
+
+- Large circular animated timer (SVG stroke-dasharray progress ring) in center
+- Modes: Focus 25min | Short Break 5min | Long Break 15min — pill toggle selector
+- Custom session length: drag slider or +/- buttons
+- Session stats panel: sessions today, total focus time, streak
+- Ambient sound selector: 🌧 Rain | 🔥 Fire | 🌊 Ocean | ☕ Cafe — plays looping audio
+- When timer ends: notification + soft chime sound
+- Background of page subtly shifts color between Focus (deep purple) and Break (soft blue-green)
+- Start/Pause button: large, glowing, satisfying press animation
+
+---
+
+## 👤 PROFILE PAGE
+
+- Avatar with upload option (store in localStorage as base64)
+- Editable fields: Name, Grade/Class, School/College, Study Goals
+- **Switch Account:** save multiple profiles in localStorage, show avatar list to switch
+- **Plans section (Indian Rupees):**
+
+| Plan | Price | Features |
+|------|-------|----------|
+| Free | ₹0 | Basic features |
+| Student Pro | ₹199/month | All features + Converser AI |
+| Elite | ₹499/month | Everything + Priority AI + Analytics |
+
+- Plan cards: glassmorphism, gradient border, "Current Plan" badge, upgrade CTA buttons
+
+---
+
+## 🎙 PERMISSIONS (request all on app load)
+```javascript
+// Notifications
+Notification.requestPermission();
+
+// Microphone
+navigator.mediaDevices.getUserMedia({ audio: true });
+
+// Camera (optional, for future biometric)
+// navigator.mediaDevices.getUserMedia({ video: true });
+```
+
+Show a polished permissions onboarding modal on first visit — explain why each permission is needed, with icons and a single "Allow All" button.
+
+---
+
+## ✅ FINAL CHECKLIST — verify every item before finishing:
+- [ ] Login page with animations works
+- [ ] "OUR SYNAPTICA" header with Cinzel Decorative + gradient animation
+- [ ] All nav tabs in one horizontal line
+- [ ] Reminder fires at EXACT scheduled time with notification + sound
+- [ ] Custom drum-roll date/time picker in Reminder and Tasks
+- [ ] Socratic chat never repeats, uses full message history, waits 2-3 turns before revealing answer
+- [ ] Explain It, Quiz Me, Free Chat, Converser AI — all functional
+- [ ] Dashboard: all 4 cards live with real data
+- [ ] Pomodoro redesigned with circular timer, sounds, stats
+- [ ] Profile page with multi-account switch and INR pricing plans
+- [ ] 50% glossy glassmorphism dark theme app-wide
+- [ ] Zero idle buttons — everything clickable has a function
+- [ ] Mic + Notification permissions requested on load
+- [ ] All fonts are expressive and interesting — no plain fonts anywhere
+- [ ] All API keys injected correctly (OpenAI, Murf, Hume)

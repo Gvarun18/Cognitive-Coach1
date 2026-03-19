@@ -1,0 +1,44 @@
+You are rebuilding and upgrading a full-featured student productivity web app called **Synaptica**. 
+Apply every single requirement below with zero compromises. This is a complete overhaul — not a patch.
+
+---
+
+## 🔐 API KEYS (inject these where needed)
+- **OpenAI API:** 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
+- **Murf AI TTS API:** ****************4521
+- **Hume AI Emotion API:** R98A5bejtw7SgKWvTzPRZk54AK8UyGPrnKEljrQ7GELLGBL7
+
+---
+
+## 🌐 GLOBAL DESIGN SYSTEM (apply app-wide — no exceptions)
+
+- **Theme:** Deep dark background (#0a0a0f base), 50% glossy glass-morphism surfaces (backdrop-filter: blur + semi-transparent borders)
+- **Colors:** Rich neon-purple (#9b59ff), electric cyan (#00f5ff), molten gold (#ffd700), aurora pink (#ff6eb4) — use gradients between these. Must attract ALL demographics.
+- **Fonts:** NEVER use boring fonts. Use ultra-rare, expressive fonts from Google Fonts or CDN:
+  - Headings → "Orbitron", "Exo 2", or "Rajdhani"
+  - Body → "Nunito" or "Outfit"  
+  - Special accents → "Cinzel Decorative" or "Poiret One"
+- **Every button/icon must have a function.** Zero idle elements.
+- **All interactions:** springy tactile micro-animations (scale, glow, ripple on click), smooth 60fps transitions
+- **Glass cards:** background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 8px 32px rgba(0,0,0,0.4); border-radius: 20px;
+
+---
+
+## 🔑 LOGIN PAGE (build from scratch)
+
+- Full-screen dark glassmorphism login page
+- Animated floating particle background (canvas-based stars/orbs drifting)
+- Input fields: glowing border on focus (neon cyan), smooth label-float animation
+- Login button: gradient fill, ripple + scale click animation, magnetic hover effect
+- Subtle 3D card tilt on mouse movement (perspective transform)
+- On success → page transition with a cinematic wipe/fade into dashboard
+- Include: Email/password login, "Remember Me" toggle, forgot password link — all styled, all functional
+
+---
+
+## 🧭 TOP NAVIGATION BAR
+
+- Single horizontal bar at top — ALL feature tabs in one line (no hamburger menus on desktop)
+- Tabs: Dashboard | Socratic Study | Pomodoro | Tasks | Reminder | Profile
+- Active tab: glowing underline + slight text scale-up
+- Above the nav bar, centered — the app name rendered as:
