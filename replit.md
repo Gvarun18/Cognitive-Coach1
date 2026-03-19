@@ -2,7 +2,7 @@
 
 ## Overview
 
-Synaptica is a full-stack AI-powered voice study companion with 10 integrated features for students.
+Synaptica is a full-stack AI-powered voice study companion with 10 integrated features for students. Features Replit Auth (OIDC login), real-time interruptible voice conversation (Hume-like), OpenAI-powered Socratic/direct chat, cursor trail particle animations, and an immersive dark UI.
 
 ## Stack
 
